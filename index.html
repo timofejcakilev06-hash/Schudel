@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101010"><title>SCHEDULE</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101010;color:#f5f5f5;font-family:Arial,sans-serif}
+header{padding:25px 20px 16px;background:linear-gradient(135deg,#252525,#111);position:sticky;top:0}
+.brand{font-size:12px;letter-spacing:4px;color:#999}.date{font-size:27px;font-weight:700;margin-top:8px}
+.wrap{padding:16px;max-width:650px;margin:auto}.hero{background:#1d1d1d;border:1px solid #333;border-radius:20px;padding:18px;margin-bottom:15px}
+.muted{color:#999;font-size:12px;letter-spacing:1px}.big{font-size:23px;font-weight:700;margin:7px 0}
+.days{display:flex;gap:8px;overflow:auto;padding:3px 0 14px}.day{border:1px solid #333;background:#1b1b1b;color:#bbb;padding:11px 15px;border-radius:12px;white-space:nowrap}
+.day.active{background:#f2f2f2;color:#111;border-color:#fff;font-weight:bold}
+.lesson{display:flex;align-items:center;gap:13px;background:#1c1c1c;border:1px solid #303030;border-radius:15px;padding:13px;margin:8px 0}
+.lesson.now{border-color:#eee;background:#292929}.num{font-size:18px;color:#777;width:22px}.subject{font-weight:600;flex:1}.time{font-size:11px;color:#999}
+.note{color:#777;font-size:12px;line-height:1.5;margin:18px 3px}
+</style></head><body>
+<header><div class="brand">PERSONAL TIMETABLE</div><div class="date">SCHEDULE.</div><div id="today" class="muted"></div></header>
+<main class="wrap"><section class="hero"><div class="muted">ТЕКУЩИЙ СТАТУС</div><div class="big" id="status">Загружаем...</div><div class="muted" id="substatus"></div></section>
+<div class="days" id="days"></div><div id="list"></div>
+<div class="note">Уроки по 40 минут. Перемена после 3-го урока — 20 минут, перед 6-м уроком — 10 минут. Остальные перемены — 15 минут.</div></main>
+<script>
+const data={
+1:["РОВ","Русский язык","Математика","Биология","Физическая культура","Иностранный язык"],
+2:["История","Математика","Физическая культура","География","Русский язык","Литература"],
+3:["Математика","Русский язык","История","ИЗО","Иностранный язык","Русский язык"],
+4:["Русский язык","Музыка","Технология","Технология","Литература","Математика"],
+5:["История","Математика","Русский язык","Литература","Иностранный язык"]
+};
+const names=["","Понедельник","Вторник","Среда","Четверг","Пятница","Суббота","Воскресенье"];
+const times=[["08:30","09:10"],["09:25","10:05"],["10:20","11:00"],["11:20","12:00"],["12:15","12:55"],["13:05","13:45"]];
+let selected=(new Date().getDay()+6)%7+1;if(selected>5)selected=1;
+function render(){
+ document.getElementById('today').textContent=new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});
+ const days=document.getElementById('days');days.innerHTML='';
+ for(let d=1;d<=5;d++){let b=document.createElement('button');b.className='day'+(d===selected?' active':'');b.textContent=names[d];b.onclick=()=>{selected=d;render()};days.appendChild(b)}
+ const list=document.getElementById('list'),lessons=data[selected];list.innerHTML='';
+ const now=new Date(),mins=now.getHours()*60+now.getMinutes();let current=-1,next=-1;
+ times.forEach((t,i)=>{let a=+t[0].slice(0,2)*60+ +t[0].slice(3),b=+t[1].slice(0,2)*60+ +t[1].slice(3);if(mins>=a&&mins<b)current=i;if(mins<a&&next<0)next=i});
+ const activeToday=selected===((new Date().getDay()+6)%7+1);
+ document.getElementById('status').textContent=!activeToday?'Расписание на '+names[selected].toLowerCase():current>=0?'Сейчас: '+lessons[current]:next>=0?'Далее: '+lessons[next]:'Уроки закончились';
+ document.getElementById('substatus').textContent=activeToday?(current>=0?'До конца урока: '+times[current][1]:next>=0?'Начало в '+times[next][0]:'Хорошего отдыха!'):'Выбранный день';
+ lessons.forEach((s,i)=>{let el=document.createElement('div');el.className='lesson'+(activeToday&&i===current?' now':'');el.innerHTML='<div class="num">'+(i+1)+'</div><div class="subject"></div><div class="time">'+times[i][0]+'–'+times[i][1]+'</div>';el.querySelector('.subject').textContent=s;list.appendChild(el)});
+}
+render();
+</script></body></html>
